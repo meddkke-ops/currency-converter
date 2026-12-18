@@ -5,27 +5,20 @@ on:
 jobs:
   build-apk:
     runs-on: ubuntu-latest
-    env:
-      FLET_CLI_NO_RICH_OUTPUT: 1
-      PYTHONUTF8: 1
     steps:
-      - uses: actions/checkout@v4
-
-      - name: Setup Python
-        uses: actions/setup-python@v5
-        with:
-          python-version: "3.12"
-
-      - name: Install Flet
-        run: pip install flet
+      - uses: actions/checkout@v6
 
       - name: Build APK
-        run: |
-          rm -rf build/.hash/package
-          flet build apk --yes -vv
+        id: build
+        uses: flet-dev/flet-build-action@v1
+        with:
+          target: apk
+          runner-python-version: "3.12"
+          build-number: ${{ github.run_number }}
 
       - name: Upload APK
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: currency-converter-apk
-          path: build/apk
+          path: ${{ steps.build.outputs.output-path }}
+          if-no-files-found: error
