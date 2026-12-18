@@ -13,3 +13,6 @@ dependencies = [
 [tool.flet]
 org = "com.meddkke"
 product = "Currency Converter"
+
+[tool.flet.app]
+module = "mmm"
