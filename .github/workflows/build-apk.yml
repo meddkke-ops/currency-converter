@@ -20,7 +20,9 @@ jobs:
         run: pip install flet
 
       - name: Build APK
-        run: flet build apk --yes
+        run: |
+          rm -rf build/.hash/package
+          flet build apk --yes -vv
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
