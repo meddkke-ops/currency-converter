@@ -1,7 +1,14 @@
 [project]
 name = "currency-converter"
 version = "0.1.0"
+description = "محول عملات"
 requires-python = ">=3.9"
+dependencies = [
+    "flet",
+    "requests",
+    "beautifulsoup4",
+    "lxml"
+]
 
 [tool.flet]
 org = "com.meddkke"
