@@ -40,23 +40,17 @@ android {
 }
 
 dependencies {
-    // استخدام BOM لإدارة إصدارات Compose بشكل موحد
-    implementation(platform("androidx.compose:compose-bom:2024.02.00"))
+    // إضافة jsr305 لحل مشكلة material-icons-core
+    implementation("com.google.code.findbugs:jsr305:3.0.2")
 
-    // التبعيات الأساسية لـ Compose (بدون أرقام إصدارات، BOM يديرها)
+    implementation(platform("androidx.compose:compose-bom:2024.02.00"))
     implementation("androidx.compose.ui:ui")
     implementation("androidx.compose.ui:ui-graphics")
     implementation("androidx.compose.ui:ui-tooling-preview")
     implementation("androidx.compose.material3:material3")
-
-    // تبعيات النشاط و دورة الحياة
     implementation("androidx.activity:activity-compose:1.8.2")
     implementation("androidx.lifecycle:lifecycle-runtime-ktx:2.7.0")
-
-    // تبعيات الشبكة وتحليل HTML
     implementation("com.squareup.okhttp3:okhttp:4.12.0")
     implementation("org.jsoup:jsoup:1.17.2")
-
-    // تبعيات coroutines
     implementation("org.jetbrains.kotlinx:kotlinx-coroutines-android:1.7.3")
 }
