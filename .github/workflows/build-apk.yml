@@ -1,4 +1,4 @@
-name: Build Android APK
+name: Build C++ APK
 on:
   workflow_dispatch:
 
@@ -19,8 +19,8 @@ jobs:
         with:
           packages: 'platform-tools'
 
-      - name: Make gradlew executable
-        run: chmod +x ./gradlew || true
+      - name: Install NDK and CMake
+        run: sdkmanager "ndk;26.1.10909125" "cmake;3.22.1"
 
       - name: Setup Gradle
         uses: gradle/actions/setup-gradle@v3
@@ -33,6 +33,6 @@ jobs:
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
-          name: currency-converter-apk
+          name: currency-converter-cpp-apk
           path: app/build/outputs/apk/release/*.apk
           if-no-files-found: error
