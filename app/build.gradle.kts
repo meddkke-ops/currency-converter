@@ -46,5 +46,6 @@ android {
 }
 
 dependencies {
-    // لا توجد تبعيات خارجية — الواجهة Android Views عادية والمنطق C++
+    // إضافة مكتبة jsoup لتحليل HTML
+    implementation("org.jsoup:jsoup:1.17.2")
 }
