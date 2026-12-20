@@ -2,11 +2,14 @@ package com.meddkke.currencyconverter
 
 import android.app.Activity
 import android.graphics.Color
+import android.graphics.Typeface
+import android.graphics.drawable.GradientDrawable
 import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
 import android.text.InputType
 import android.view.Gravity
+import android.view.ViewGroup
 import android.widget.Button
 import android.widget.EditText
 import android.widget.LinearLayout
@@ -49,9 +52,10 @@ class MainActivity : Activity() {
         }
 
         val title = TextView(this).apply {
-            text = "محول العملات"
+            text = "Currency Converter"
             textSize = 28f
-            setTextColor(Color.rgb(255, 193, 7))
+            setTypeface(Typeface.DEFAULT_BOLD)
+            setTextColor(Color.parseColor("#9E9E9E"))
             gravity = Gravity.CENTER
         }
 
@@ -60,7 +64,7 @@ class MainActivity : Activity() {
             textSize = 18f
             setTextColor(Color.WHITE)
             gravity = Gravity.CENTER
-            setPadding(0, 24, 0, 24)
+            setPadding(0, 32, 0, 32)
         }
 
         amountField = EditText(this).apply {
@@ -69,42 +73,84 @@ class MainActivity : Activity() {
             setTextColor(Color.WHITE)
             setHintTextColor(Color.GRAY)
             gravity = Gravity.CENTER
-            textSize = 20f
+            textSize = 22f
+            background = null
+            setPadding(0, 24, 0, 24)
         }
 
-        val btnSyp = Button(this).apply {
-            text = "دولار → ليرة"
-            setTextColor(Color.WHITE)
-            setBackgroundColor(Color.rgb(46, 125, 50))
-        }
-
-        val btnUsd = Button(this).apply {
+        // زر أخضر (يسار): ليرة → دولار
+        val btnLiraToUsd = Button(this).apply {
             text = "ليرة → دولار"
-            setTextColor(Color.WHITE)
-            setBackgroundColor(Color.rgb(198, 40, 40))
+            setTextColor(Color.parseColor("#2E7D32"))
+            textSize = 16f
+            setTypeface(Typeface.DEFAULT_BOLD)
+            background = roundedWhiteButton()
         }
+
+        // زر أحمر (يمين): دولار → ليرة
+        val btnUsdToLira = Button(this).apply {
+            text = "دولار → ليرة"
+            setTextColor(Color.parseColor("#C62828"))
+            textSize = 16f
+            setTypeface(Typeface.DEFAULT_BOLD)
+            background = roundedWhiteButton()
+        }
+
+        val btnRow = LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.CENTER
+            layoutParams = LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT,
+                LinearLayout.LayoutParams.WRAP_CONTENT
+            )
+        }
+
+        val lp1 = LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f).apply {
+            marginEnd = 12
+        }
+        val lp2 = LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f).apply {
+            marginStart = 12
+        }
+
+        btnRow.addView(btnLiraToUsd, lp1)
+        btnRow.addView(btnUsdToLira, lp2)
 
         resultText = TextView(this).apply {
             text = ""
-            textSize = 24f
-            setTextColor(Color.rgb(255, 224, 130))
+            textSize = 26f
+            setTypeface(Typeface.DEFAULT_BOLD)
+            setTextColor(Color.parseColor("#FFE082"))
             gravity = Gravity.CENTER
-            setPadding(0, 24, 0, 0)
+            setPadding(0, 32, 0, 0)
         }
 
-        btnSyp.setOnClickListener { doConvert(toSyp = true) }
-        btnUsd.setOnClickListener { doConvert(toSyp = false) }
+        // اليسار: ليرة → دولار (قسمة)
+        btnLiraToUsd.setOnClickListener {
+            doConvert(toSyp = false)
+        }
+
+        // اليمين: دولار → ليرة (ضرب)
+        btnUsdToLira.setOnClickListener {
+            doConvert(toSyp = true)
+        }
 
         root.addView(title)
         root.addView(pricesText)
         root.addView(amountField)
-        root.addView(btnSyp)
-        root.addView(btnUsd)
+        root.addView(btnRow)
         root.addView(resultText)
 
         setContentView(root)
 
         fetchRates()
+    }
+
+    private fun roundedWhiteButton(): GradientDrawable {
+        return GradientDrawable().apply {
+            shape = GradientDrawable.RECTANGLE
+            cornerRadius = 60f
+            setColor(Color.WHITE)
+        }
     }
 
     private fun fetchRates() {
@@ -135,14 +181,18 @@ class MainActivity : Activity() {
 
             val parsed = parseRates(html)
             val parts = parsed.split(",")
-            val sell = parts.getOrNull(0)?.toDoubleOrNull() ?: 0.0
-            val buy = parts.getOrNull(1)?.toDoubleOrNull() ?: sell
+            var sell = parts.getOrNull(0)?.toDoubleOrNull() ?: 0.0
+            var buy = parts.getOrNull(1)?.toDoubleOrNull() ?: 0.0
+
+            // حل مشكلة صفر: إذا واحد صفر نستخدم الثاني
+            if (sell <= 0.0 && buy > 0.0) sell = buy
+            if (buy <= 0.0 && sell > 0.0) buy = sell
 
             mainHandler.post {
                 sellPrice = sell
                 buyPrice = buy
                 pricesText.text =
-                    "سعر البيع: ${"%.2f".format(buy)} ل.س\nسعر الشراء: ${"%.2f".format(sell)} ل.س"
+                    "سعر بيع الدولار: ${"%.2f".format(buy)} ل.س\nسعر شراء الدولار: ${"%.2f".format(sell)} ل.س"
             }
         }
     }
@@ -154,7 +204,9 @@ class MainActivity : Activity() {
             return
         }
 
-        val rate = if (toSyp) sellPrice else buyPrice
+        var rate = if (toSyp) sellPrice else buyPrice
+        if (rate <= 0.0) rate = if (sellPrice > 0.0) sellPrice else buyPrice
+
         if (rate <= 0.0) {
             resultText.text = "الأسعار غير جاهزة بعد"
             return
